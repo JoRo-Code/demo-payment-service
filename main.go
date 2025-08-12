@@ -620,5 +620,26 @@ func SetupRoutes() *gin.Engine {
 	router.POST("/users/created", handleUserCreated)
 	router.POST("/users/:id/verified", handleUserVerified)
 
+	// Health check
+	router.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"status":    "ok",
+			"service":   "payment-service-go",
+			"port":      3002,
+			"language":  "Go",
+			"framework": "Gin",
+		})
+	})
+
 	return router
+}
+
+func main() {
+	log.Printf("Starting Payment Service (Go/Gin) on port 3002")
+	
+	router := SetupRoutes()
+	
+	if err := router.Run(":3002"); err != nil {
+		log.Fatal("Failed to start server:", err)
+	}
 }
